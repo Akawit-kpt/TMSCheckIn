@@ -1,0 +1,39 @@
+# ==========================================================
+# กันไฟล์ที่ห้ามขึ้น GitHub (repo นี้เป็นสาธารณะ)
+# อนุญาตเฉพาะ: index.html, app.js, styles.css, sw.js, manifest.webmanifest,
+#               icons/*, robots.txt, .nojekyll, .gitignore, README.md
+# ==========================================================
+
+# ข้อมูล/ไฟล์ตาราง (อาจมีข้อมูลนักเรียน)
+*.csv
+*.xlsx
+*.xls
+*.ods
+*.pdf
+
+# โค้ดฝั่ง server และค่าลับ
+*.gs
+.clasp*.json
+.clasprc.json
+appsscript.json
+.env*
+*.key
+*.pem
+
+# ไฟล์ต้นฉบับโลโก้ (ไม่อยู่ใน whitelist ใช้สร้างไอคอนในเครื่องเท่านั้น)
+logo.png*
+
+# ไฟล์ของระบบ/บันทึก
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# โฟลเดอร์ชั่วคราว/ทดสอบ
+tmp/
+temp/
+test/
+tests/
+scratch/
+preview*/
+node_modules/

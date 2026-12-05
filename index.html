@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  TMSCheckIn — เปลือกแอป (PWA) ของระบบเช็กชื่อ โรงเรียนบ้านทัพม้าดอนหันแวงวิทยา
+  หน้านี้แค่แสดงหน้าเปิดตัว ฝังระบบจริงใน iframe และช่วยติดตั้งแอป
+  ไม่เรียก API ใด ๆ ไม่อ่าน ไม่เก็บ และไม่ส่งต่อข้อมูลผู้ใช้ (ข้อมูลทั้งหมดอยู่ในระบบที่ฝังไว้ซึ่งมีการเข้าสู่ระบบป้องกัน)
+  ห้ามใส่ inline script / inline style และห้ามโหลดไฟล์จากภายนอก (ดู Content-Security-Policy ด้านล่าง)
+-->
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://script.google.com; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#14398c">
+  <meta name="description" content="ระบบเช็กชื่อและติดตามการเข้าเรียน โรงเรียนบ้านทัพม้าดอนหันแวงวิทยา">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TMSCheckIn">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>TMSCheckIn ระบบเช็กชื่อ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <!-- แถบแจ้งเตือนด้านบน (ดันพื้นที่ระบบลง ไม่บังปุ่มของระบบ) -->
+    <div class="bars">
+      <!-- มีเวอร์ชันใหม่ -->
+      <div class="bar bar--update" id="bar-update" role="status" hidden>
+        <span class="bar__text">มีเวอร์ชันใหม่ของแอป (ถ้ากำลังเช็กชื่อ ให้กดบันทึกก่อน)</span>
+        <button class="btn btn--light" id="btn-update" type="button">แตะเพื่ออัปเดต</button>
+      </div>
+
+      <!-- ติดตั้งแอป (Android / คอมพิวเตอร์: แสดงเมื่อเบราว์เซอร์พร้อมเท่านั้น) -->
+      <div class="bar bar--install" id="bar-install" hidden>
+        <span class="bar__text">ติดตั้งเป็นแอปบนเครื่องนี้ เปิดใช้ได้เร็วจากหน้าจอหลัก</span>
+        <div class="bar__actions">
+          <button class="btn btn--light" id="btn-install" type="button">ติดตั้งแอป</button>
+          <button class="btn btn--ghost" id="btn-install-close" type="button" aria-label="ปิดแถบติดตั้งแอป">ไว้ทีหลัง</button>
+        </div>
+      </div>
+
+      <!-- คำแนะนำติดตั้งบน iPhone / iPad -->
+      <div class="bar bar--ios" id="bar-ios" hidden>
+        <div class="ios-guide">
+          <p class="ios-guide__title">ติดตั้งแอปบน iPhone / iPad</p>
+          <ol class="ios-guide__steps" id="ios-steps">
+            <li>
+              กดปุ่มแชร์
+              <svg class="ios-guide__icon" viewBox="0 0 24 24" role="img" aria-label="ปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)">
+                <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              ด้านล่างหรือด้านบนของ Safari
+            </li>
+            <li>
+              เลือก "เพิ่มไปยังหน้าจอโฮม"
+              <svg class="ios-guide__icon" viewBox="0 0 24 24" role="img" aria-label="ไอคอนเพิ่ม (สี่เหลี่ยมมีเครื่องหมายบวก)">
+                <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </li>
+            <li>กด "เพิ่ม" แล้วเปิดแอปจากไอคอนบนหน้าจอโฮม</li>
+          </ol>
+          <p class="ios-guide__note" id="ios-not-safari" hidden>ถ้าไม่พบเมนูนี้ ให้เปิดลิงก์นี้ด้วยแอป Safari แล้วทำตามขั้นตอนอีกครั้ง</p>
+        </div>
+        <button class="btn btn--ghost" id="btn-ios-close" type="button" aria-label="ปิดคำแนะนำการติดตั้ง">ปิด</button>
+      </div>
+    </div>
+
+    <!-- พื้นที่ระบบจริง -->
+    <main class="stage">
+      <iframe class="stage__frame" id="app-frame" title="ระบบเช็กชื่อและติดตามการเข้าเรียน" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+      <!-- หน้าเปิดตัว / โหลดไม่สำเร็จ -->
+      <section class="splash" id="splash" aria-live="polite">
+        <img class="splash__logo" src="icons/icon-192.png" width="112" height="112" alt="ตราโรงเรียนบ้านทัพม้าดอนหันแวงวิทยา">
+        <h1 class="splash__name">TMSCheckIn</h1>
+        <p class="splash__desc">ระบบเช็กชื่อและติดตามการเข้าเรียน<br>โรงเรียนบ้านทัพม้าดอนหันแวงวิทยา</p>
+
+        <div class="splash__loading" id="splash-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>กำลังเปิดระบบ…</span>
+        </div>
+
+        <div class="splash__error" id="splash-error" role="alert" hidden>
+          <p class="splash__error-title" id="splash-error-title">ไม่สามารถเชื่อมต่อได้</p>
+          <p class="splash__error-text" id="splash-error-text">กรุณาตรวจสอบอินเทอร์เน็ต แล้วกด "ลองใหม่"</p>
+          <button class="btn btn--primary" id="btn-retry" type="button">ลองใหม่</button>
+        </div>
+
+        <noscript><p class="splash__error-text">กรุณาเปิดการใช้งาน JavaScript ในเบราว์เซอร์เพื่อใช้ระบบนี้</p></noscript>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
